@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بوكيه ورد ليك</title>
+<meta name="claude:search" content="A rotating 3D flower bouquet of pink lilies and roses drawn with dots, with butterflies and code typing underneath. Drag to spin it.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#b9b4bb}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+body{display:flex;flex-direction:column}
+#v{flex:2.3;min-height:0;touch-action:none}
+canvas{display:block}
+#v{position:relative}
+#love{position:absolute;left:0;top:env(safe-area-inset-top,0px);width:100%;height:17%;pointer-events:none}
+section{flex:1;min-height:0;display:flex;flex-direction:column;background:#0d1117;border-top:1px solid #30363d;direction:ltr;font:11px/1.55 Menlo,Consolas,monospace;color:#c9d1d9;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{padding:5px 14px;border-bottom:1px solid #30363d;color:#8b949e}
+#c{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:4px 8px}
+#c div{display:flex;flex:none;white-space:pre;overflow:hidden}
+#c b{width:28px;margin-right:10px;text-align:right;color:#484f58;font-weight:400;flex:none}
+i{font-style:normal}.kw{color:#ff7b72}.st{color:#a5d6ff}.nu{color:#79c0ff}.fn{color:#d2a8ff}.cm{color:#8b949e}
+u{display:inline-block;width:6px;height:13px;background:#c9d1d9;vertical-align:-2px;animation:k 1s steps(1) infinite}
+@keyframes k{50%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="v"><canvas id="love" role="img" aria-label="love you loly"></canvas></div><section><header>bouquet.js</header><div id="c"></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const P=[],C=[],R=Math.random,V=(x,y,z)=>new THREE.Vector3(x,y,z),col=h=>new THREE.Color(h);
+const light=V(.4,.6,.7).normalize();
+
+function dot(p,c,shade){P.push(p.x,p.y,p.z);const k=shade*(.92+R()*.16);C.push(c.r*k,c.g*k,c.b*k)}
+
+// a petal: cupped leaf shape growing from the flower centre
+function petal(o,q,ang,len,wid,lift,curl,base,tip,n,speck){
+  for(let i=0;i<n;i++){
+    const s=Math.sqrt(R()),u=R()*2-1;
+    const w=wid*Math.sin(Math.PI*Math.min(s*.93+.04,1))*u;
+    const r=s*len, h=lift*s*len-curl*s*s*s*len+u*u*wid*.35;
+    const p=V(Math.cos(ang)*r-Math.sin(ang)*w,Math.sin(ang)*r+Math.cos(ang)*w,h).applyQuaternion(q).add(o);
+    let c=col(base).lerp(col(tip),Math.max(Math.abs(u),s*s*.9)**2);
+    if(speck&&s<.6&&Math.abs(u)<.6&&R()<.06)c=col('#6d0c33');
+    dot(p,c,.62+.38*s-(Math.abs(u)<.07?.15:0));
+  }
+}
+const face=d=>new THREE.Quaternion().setFromUnitVectors(V(0,0,1),d);
+
+function lily(o,d){
+  const q=face(d),t=R()*6;
+  for(let k=0;k<6;k++)
+    petal(o,q,t+k*Math.PI/3,.62+(k%2)*.06,k%2?.19:.13,.65,.55,'#c4185c','#ffe3ee',1500,true);
+  for(let k=0;k<6;k++){
+    const a=t+k+.5,tip=V(Math.cos(a)*.18,Math.sin(a)*.18,.45);
+    for(let i=0;i<30;i++)dot(tip.clone().multiplyScalar(i/30).applyQuaternion(q).add(o),col('#d9e6a0'),1);
+    for(let i=0;i<25;i++)dot(tip.clone().add(V(R()*.05,R()*.02,R()*.03)).applyQuaternion(q).add(o),col('#c2571a'),1);
+  }
+}
+function rose(o,d,c1,c2){
+  const q=face(d);
+  for(let k=0;k<20;k++){
+    const t=k/19;
+    petal(o,q,k*2.39996,.09+.27*t,.07+.13*t,1.7-1.25*t,.35*t,c1,c2,300);
+  }
+}
+function paper(){
+  for(let i=0;i<26000;i++){
+    const t=R(),a=R()*Math.PI*2,fold=Math.sin(a*11);
+    const rim=t**6*.22*Math.abs(Math.sin(a*4));
+    const r=.2+1.3*t**1.15+fold*.05*t, y=-2.15+2.3*t+rim;
+    const c=col('#b8527c').lerp(col('#e9a6c0'),t>.975?1:t*.5);
+    dot(V(Math.sin(a)*r,y,Math.cos(a)*r),c,.72+fold*.14+Math.cos(a*2)*.06);
+  }
+  for(let i=0;i<5000;i++){ // skirt under the knot
+    const t=R(),a=R()*Math.PI*2,r=.2+.42*t+Math.sin(a*9)*.04*t;
+    dot(V(Math.sin(a)*r,-2.15-.55*t,Math.cos(a)*r),col('#d77fa2'),.75+.2*Math.sin(a*9));
+  }
+}
+function ribbon(){
+  const c=col('#fbeef3');
+  for(let i=0;i<2500;i++){const a=R()*6.283;dot(V(Math.sin(a)*.26,-2.15+R()*.13,Math.cos(a)*.26),c,.8+.2*Math.cos(a))}
+  for(const s of[-1,1])for(let i=0;i<1400;i++){
+    const a=R()*6.283,w=R()*.1;
+    dot(V(s*(.25+.23*Math.cos(a)),-2.08+.13*Math.sin(a)+w,.3),c,.75+R()*.25);
+    const t=R();dot(V(s*(.04+.33*t)+w*.7,-2.12-.55*t,.3+.12*t),c,.7+t*.25);
+  }
+}
+
+paper(); ribbon();
+// flowers spread evenly over a dome
+const N=30,dome=V(0,-.15,0);
+for(let i=0;i<N;i++){
+  const y=1-(i+.5)/N*.95,a=i*2.39996,r=Math.sqrt(1-y*y);
+  const d=V(Math.cos(a)*r,y,Math.sin(a)*r).normalize();
+  const o=d.clone().multiply(V(1.25,1.25,1.25)).add(dome);
+  for(let k=0;k<3;k++)petal(o.clone().addScaledVector(d,-.3),face(d),R()*6,.55,.15,.2,.3,'#123d1c','#4f7d3a',250);
+  if(i%2)rose(o,d,...[['#8f2348','#e58aa6'],['#b99a68','#f3e3bd'],['#a84a68','#f0b9c4']][(i>>1)%3]);
+  else lily(o.clone().addScaledVector(d,.08),d);
+}
+
+const box=document.getElementById('v');
+const ren=new THREE.WebGLRenderer({antialias:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));box.appendChild(ren.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,50),group=new THREE.Group();
+scene.add(group);
+const geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
+geo.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+group.add(new THREE.Points(geo,new THREE.PointsMaterial({size:.031,vertexColors:true})));
+
+function butterfly(){
+  const b=new THREE.Group(),wings=[];
+  for(const s of[-1,1]){
+    const p=[],c=[];
+    for(let i=0;i<700;i++){
+      const up=R()<.6,a=R()*6.283,r=Math.sqrt(R());
+      p.push(s*((up?.17:.11)+Math.cos(a)*r*(up?.17:.11)),(up?.09:-.1)+Math.sin(a)*r*(up?.13:.1),0);
+      const k=col(r>.85?'#0d2a66':'#4fb7ff');c.push(k.r,k.g,k.b);
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+    const w=new THREE.Points(g,new THREE.PointsMaterial({size:.028,vertexColors:true}));
+    b.add(w);wings.push([w,s]);
+  }
+  scene.add(b);return{b,wings};
+}
+const flies=[butterfly(),butterfly()];
+
+let spin=0,drag=null;
+box.onpointerdown=e=>drag=e.clientX;
+onpointerup=onpointercancel=()=>drag=null;
+onpointermove=e=>{if(drag!==null){spin+=(e.clientX-drag)*.01;drag=e.clientX}};
+
+function resize(){const w=box.clientWidth,h=box.clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+// clear solid lettering, revealed letter by letter
+const love=document.getElementById('love'),lx=love.getContext('2d');
+function drawWords(t){
+  const w=love.clientWidth,h=love.clientHeight,d=Math.min(devicePixelRatio,2);
+  if(love.width!==Math.round(w*d)||love.height!==Math.round(h*d)){love.width=w*d;love.height=h*d}
+  lx.setTransform(d,0,0,d,0,0);lx.clearRect(0,0,w,h);
+  const txt='Love You Loly \u2665',font=s=>'700 '+s+'px "Dancing Script", cursive';
+  let s=h*.6;lx.font=font(s);s*=Math.min(1,w*.9/lx.measureText(txt).width);
+  lx.font=font(s);lx.textBaseline='middle';lx.textAlign='left';
+  const full=lx.measureText(txt).width,x=(w-full)/2;
+  lx.save();lx.beginPath();lx.rect(0,0,x+full*Math.max(0,Math.min(1,(t-1.5)/3.5))+2,h);lx.clip();
+  lx.shadowColor='#ff4f93';lx.shadowBlur=14;
+  lx.lineJoin='round';lx.strokeStyle='#d6336c';lx.lineWidth=3;lx.strokeText(txt,x,h*.55);
+  lx.shadowBlur=0;lx.fillStyle='#fff4f8';lx.fillText(txt,x,h*.55);
+  lx.restore();
+}
+
+const source=[petal,lily,rose,paper,ribbon].join('\n\n'),code=document.getElementById('c');
+const lines=source.split('\n');
+const esc=v=>v.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const paint=v=>v.replace(/(\/\/.*)|('[^']*'?)|\b(const|let|for|if|function|return|of|new)\b|\b(\d*\.?\d+)\b|\b(\w+)(?=\()|([^])/g,
+  (m,cm,st,kw,nu,fn)=>{const k=cm?'cm':st?'st':kw?'kw':nu?'nu':fn?'fn':'';return k?'<i class="'+k+'">'+esc(m)+'</i>':esc(m)});
+let shown=-1;
+function type(t){
+  const n=Math.floor(t*70)%source.length;if(n===shown)return;shown=n;
+  let left=n,i=0;while(left>lines[i].length){left-=lines[i].length+1;i++}
+  let out='';
+  for(let j=Math.max(0,i-14);j<=i;j++)
+    out+='<div><b>'+(j+1)+'</b><span>'+paint(j<i?lines[j]:lines[j].slice(0,left))+(j===i?'<u></u>':'')+'</span></div>';
+  code.innerHTML=out;
+}
+const total=P.length/3,t0=performance.now();
+function frame(now){
+  const t=(now-t0)/1000;
+  geo.setDrawRange(0,Math.floor(total*Math.min(1,t/6)));
+  group.rotation.y=spin+t*.45;
+  // pull in close to the flowers every so often
+  const z=t>7?Math.max(0,Math.sin((t-7)*.42))**2:0;
+  const far=Math.max(9.5,5.2/cam.aspect);
+  cam.position.set(0,.5+z*.8,far-(far-4.2)*z);cam.lookAt(0,-.25+z*.6,0);
+  drawWords(t);
+  flies.forEach((f,i)=>{
+    const a=t*.6+i*3.1;
+    f.b.position.set(Math.sin(a)*1.7,.9+Math.sin(a*2.3)*.4-i*.3,Math.cos(a)*1.7);
+    f.b.rotation.y=a+1.57;
+    f.wings.forEach(([w,s])=>w.rotation.y=s*Math.abs(Math.sin(t*9+i))*1.1);
+  });
+  type(t);
+  ren.render(scene,cam);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
